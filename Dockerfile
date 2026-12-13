@@ -1,4 +1,5 @@
-FROM python:3.11-slim-buster
+# Debian 12 (Bookworm): Debian 10 (Buster) packages are no longer on the main Debian servers
+FROM python:3.11-slim-bookworm
 
 RUN apt-get update && apt-get install --no-install-recommends -y \
     build-essential autoconf pkg-config wget ghostscript curl libpng-dev

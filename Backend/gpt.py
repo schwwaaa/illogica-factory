@@ -1,11 +1,9 @@
 import re
 import os
-import g4f
 import json
 import openai
 import google.generativeai as genai
 
-from g4f.client import Client
 from termcolor import colored
 from dotenv import load_dotenv
 from typing import Tuple, List
@@ -35,16 +33,7 @@ def generate_response(prompt: str, ai_model: str) -> str:
 
     """
 
-    if ai_model == 'g4f':
-        # Newest G4F Architecture
-        client = Client()
-        response = client.chat.completions.create(
-            model="gpt-3.5-turbo",
-            provider=g4f.Provider.You, 
-            messages=[{"role": "user", "content": prompt}],
-        ).choices[0].message.content
-
-    elif ai_model in ["gpt3.5-turbo", "gpt4"]:
+    if ai_model in ["gpt3.5-turbo", "gpt4"]:
 
         model_name = "gpt-3.5-turbo" if ai_model == "gpt3.5-turbo" else "gpt-4-1106-preview"
 

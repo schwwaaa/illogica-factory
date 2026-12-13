@@ -38,8 +38,11 @@ app = Flask(__name__)
 CORS(app)
 
 # Constants
-HOST = "0.0.0.0"
-PORT = 8080
+# Listen on this computer only unless HOST is set (Docker sets HOST=0.0.0.0).
+# Flask's debugger stays off unless FLASK_DEBUG=1: it lets anyone who can reach it run code.
+HOST = os.getenv("HOST", "127.0.0.1")
+PORT = int(os.getenv("PORT", "8080"))
+DEBUG = os.getenv("FLASK_DEBUG") == "1"
 AMOUNT_OF_STOCK_VIDEOS = 10
 GENERATING = False
 
@@ -336,7 +339,7 @@ def generate(data: dict) -> None:
         return jsonify(
             {
                 "status": "success",
-                "message": "Video generated! See MoneyPrinter/output.mp4 for result.",
+                "message": "Video generated! See the temper/ folder for the result.",
                 "data": final_video_path,
             }
         )
@@ -349,6 +352,15 @@ def generate(data: dict) -> None:
                 "data": [],
             }
         )
+
+# Frontend endpoint: the web form in Frontend/ posts its settings here.
+@app.route("/api/generate", methods=["POST"])
+def api_generate():
+    data = request.get_json(force=True) or {}
+    if not data.get("videoSubject"):
+        return jsonify({"status": "error", "message": "Enter a video subject.", "data": []}), 400
+    data.setdefault("customPrompt", "")
+    return generate(data)
 
 @app.route("/api/cancel", methods=["POST"])
 def cancel():
@@ -471,5 +483,9 @@ def target_route():
 
 if __name__ == "__main__":
 
+    # Folders the pipeline writes to (relative to Backend/)
+    for folder in ("../temp", "../subtitles", "../temper", "../data"):
+        os.makedirs(folder, exist_ok=True)
+
     # Run Flask App
-    app.run(debug=True, host=HOST, port=PORT)
+    app.run(debug=DEBUG, host=HOST, port=PORT)

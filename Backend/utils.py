@@ -105,12 +105,12 @@ def check_env_vars() -> None:
     """
     try:
         required_vars = ["PEXELS_API_KEY", "TIKTOK_SESSION_ID", "IMAGEMAGICK_BINARY"]
-        missing_vars = [var + os.getenv(var)  for var in required_vars if os.getenv(var) is None or (len(os.getenv(var)) == 0)]  
+        missing_vars = [var for var in required_vars if not os.getenv(var)]  
 
         if missing_vars:
             missing_vars_str = ", ".join(missing_vars)
             logger.error(colored(f"The following environment variables are missing: {missing_vars_str}", "red"))
-            logger.error(colored("Please consult 'EnvironmentVariables.md' for instructions on how to set them.", "yellow"))
+            logger.error(colored("Copy .env.example to .env and fill them in.", "yellow"))
             sys.exit(1)  # Aborts the program
     except Exception as e:
         logger.error(f"Error occurred while checking environment variables: {str(e)}")
